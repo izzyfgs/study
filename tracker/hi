@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{% if record %}Edit Study Record{% else %}Add Study Record{% endif %}</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #4e54c8, #8f94fb);
+}
+
+.container {
+    background: white;
+    width: 500px;
+    max-width: 90%;
+    margin: 40px auto;
+    padding: 30px 25px 90px; /* bottom padding reduced */
+    border-radius: 12px;
+    position: relative;
+}
+
+h2 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 28px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px; /* space between fields */
+    margin-bottom: 20px; /* less bottom margin to move buttons up */
+}
+
+label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input, select {
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+/* BUTTON CONTAINER */
+.button-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 20px; /* moves buttons slightly up */
+}
+
+/* ADD BUTTON */
+button.add {
+    width: 180px;
+    height: 45px;
+    border: none;
+    border-radius: 8px;
+    background-color: #007bff;
+    color: white;
+    font-weight: bold;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* VIEW RECORDS BUTTON */
+button.view {
+    width: 180px;
+    height: 45px;
+    border: none;
+    border-radius: 8px;
+    background-color: #28a745;
+    color: white;
+    font-weight: bold;
+    font-size: 18px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+a button.view {
+    display: inline-block;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h2>{% if record %}Edit Study Record{% else %}Add Study Record{% endif %}</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        <label for="subject">Subject</label>
+        <select name="subject" id="subject" required>
+            <option value="Maths" {% if record and record.subject == 'Maths' %}selected{% endif %}>Maths</option>
+            <option value="English" {% if record and record.subject == 'English' %}selected{% endif %}>English</option>
+            <option value="Physics" {% if record and record.subject == 'Physics' %}selected{% endif %}>Physics</option>
+            <option value="Chemistry" {% if record and record.subject == 'Chemistry' %}selected{% endif %}>Chemistry</option>
+        </select>
+
+        <label for="year">Year</label>
+        <input type="number" name="year" id="year" min="1978" max="2025" value="{% if record %}{{ record.year }}{% endif %}" required>
+
+        <label for="score">Score</label>
+        <input type="number" name="score" id="score" min="0" max="{{ record.total_questions|default:100 }}" value="{% if record %}{{ record.score }}{% endif %}" required>
+
+        <label for="total_questions">Total Questions</label>
+        <input type="number" name="total_questions" id="total_questions" min="40" max="100" value="{% if record %}{{ record.total_questions }}{% endif %}" required>
+
+        <div class="button-container">
+            <button type="submit" class="add">{% if record %}Update{% else %}Add{% endif %}</button>
+            <a href="{% url 'view_records' %}"><button type="button" class="view">View Records</button></a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

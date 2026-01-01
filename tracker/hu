@@ -1,0 +1,192 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import authenticate, login, logout
+from django.http import HttpResponse
+from .models import StudyRecord, Profile
+from .forms import StudyRecordForm
+from django.contrib.auth.models import User
+
+
+def register(request):
+    if request.method == 'POST':
+        username = request.POST['username']
+        password = request.POST['password']
+        if User.objects.filter(username=username).exists():
+            return HttpResponse("Username taken")
+        user = User.objects.create_user(username=username, password=password)
+        login(request, user)
+        return redirect('welcome')
+    return render(request, 'tracker/register.html')
+
+# User login
+from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from .models import Profile, StudyRecord
+from django.contrib.auth.models import User
+
+def user_login(request):
+    if request.method == "POST":
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = authenticate(request, username=username, password=password)
+        if user:
+            login(request, user)
+            return redirect('welcome')  # redirect to welcome page
+        else:
+            messages.error(request, "Invalid username or password")
+    return render(request, 'tracker/login.html')
+
+from django.contrib.auth import logout
+from django.shortcuts import redirect
+
+def user_logout(request):
+    logout(request)
+    return redirect('login')  # redirect to login page after logout
+
+
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from .models import Profile, StudyRecord
+from django.contrib import messages
+
+from django.shortcuts import render
+from .models import Profile, Score  # assuming Score is your model for scores
+from django.contrib.auth.decorators import login_required
+
+@login_required
+def welcome_page(request):
+    # Get the user's profile
+    profile = Profile.objects.get(user=request.user)
+
+    # Calculate the average percentage from the user's scores
+    user_scores = Score.objects.filter(user=request.user)
+    if user_scores.exists():
+        average_percentage = round(sum(s.value for s in user_scores) / user_scores.count(), 2)
+    else:
+        average_percentage = 0
+
+    context = {
+        'profile': profile,
+        'average_percentage': average_percentage
+    }
+    return render(request, 'welcome.html', context)
+
+
+
+# Add study record
+@login_required
+def add_record(request):
+    if request.method == 'POST':
+        form = StudyRecordForm(request.POST)
+        if form.is_valid():
+            record = form.save(commit=False)
+            record.user = request.user
+            # Prevent duplicate year+subject for user
+            if StudyRecord.objects.filter(user=request.user, subject=record.subject, year=record.year).exists():
+                return HttpResponse("Record for this subject and year already exists.")
+            record.percentage = round((record.score / record.total_questions) * 100, 2)
+            record.save()
+            return redirect('view_records')
+    else:
+        form = StudyRecordForm()
+    return render(request, 'tracker/add_record.html', {'form': form})
+
+# View all study records
+@login_required
+def view_records(request):
+    records = StudyRecord.objects.filter(user=request.user).order_by('subject', 'year')
+    return render(request, 'tracker/view_records.html', {'records': records})
+
+# Edit record
+@login_required
+def edit_record(request, record_id):
+    record = get_object_or_404(StudyRecord, id=record_id, user=request.user)
+    if request.method == 'POST':
+        form = StudyRecordForm(request.POST, instance=record)
+        if form.is_valid():
+            record = form.save(commit=False)
+            record.percentage = round((record.score / record.total_questions) * 100, 2)
+            record.save()
+            return redirect('view_records')
+    else:
+        form = StudyRecordForm(instance=record)
+    return render(request, 'tracker/add_record.html', {'form': form, 'record': record})
+
+# Delete record
+@login_required
+def delete_record(request, record_id):
+    record = get_object_or_404(StudyRecord, id=record_id, user=request.user)
+    if request.method == 'POST':
+        record.delete()
+        return redirect('view_records')
+    return render(request, 'tracker/confirm_delete.html', {'record': record})
+
+
+from django.shortcuts import render, redirect
+from django.contrib.auth.models import User
+from django.http import HttpResponse
+
+def verify(request, username):
+    """
+    Simple verification view.
+    For now, it just checks if the username exists and shows a message.
+    """
+    try:
+        user = User.objects.get(username=username)
+        # Here you could set user.is_active = True if you want activation
+        # user.is_active = True
+        # user.save()
+        return HttpResponse(f"User {user.username} has been verified successfully!")
+    except User.DoesNotExist:
+        return HttpResponse("User not found.")
+    
+
+from django.contrib.auth import logout
+from django.shortcuts import redirect
+
+def user_logout(request):
+    logout(request)
+    return redirect('login')  # Redirect to login page after logout
+
+from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required
+
+@login_required
+def update_profile_picture(request):
+    if request.method == 'POST' and request.FILES.get('profile_picture'):
+        profile = request.user.profile
+        profile.profile_picture = request.FILES['profile_picture']
+        profile.save()
+    return redirect('welcome')
+
+@login_required
+def remove_profile_picture(request):
+    profile = request.user.profile
+    if profile.profile_picture:
+        profile.profile_picture.delete(save=True)
+    return redirect('welcome')
+
+from django.shortcuts import redirect
+
+def add_record(request):
+    if request.method == 'POST':
+        # save the new score
+        # ...
+        return redirect('welcome')  # ensures welcome page reloads with updated average
+    # render form if GET
+  
+
+
+
+
+
+
+
+
+
+
+
+
+

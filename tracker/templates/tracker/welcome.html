@@ -1,0 +1,180 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome Page</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+        }
+
+        .welcome-container {
+            background-color: white;
+            width: 900px;
+            margin: 20px auto 0 auto;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            align-items: flex-start;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            height: 220px;
+        }
+
+        .profile-pic-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-right: 0;
+            width: 160px;
+        }
+
+        .profile-pic-container img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #007bff;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .profile-actions button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+
+        .remove-btn {
+            background-color: #dc3545;
+        }
+
+        .upload-btn {
+            background-color: #007bff;
+        }
+
+        /* NEW LINKS SECTION */
+            .score-links {
+    display: inline-flex;    /* makes them sit in a row */
+    gap: 12px;               /* space between links */
+    margin-top: 20px;        /* distance from previous content */
+    margin-left: 15px;       /* distance from left */
+    font-weight: bold;
+    font-size: 14px;
+    align-items: center;     /* vertically align if needed */
+}
+
+.score-links a {
+    text-decoration: none;   /* remove underline */
+    cursor: pointer;
+    padding: 2px 4px;        /* tiny padding for click area */
+}
+
+.add-score-link {
+    color: #007bff;          /* blue */
+}
+
+.view-scores-link {
+    color: #28a745;          /* green */
+}
+
+
+        .welcome-info {
+            flex-grow: 0;
+            margin-left: 8px;
+        }
+
+        .welcome-info h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .welcome-info p {
+            margin-top: 6px;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+<div class="welcome-container">
+
+    <!-- LOGOUT -->
+    <form action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <button class="logout-btn" type="submit">Logout</button>
+    </form>
+
+    <!-- PROFILE SECTION -->
+    <div class="profile-pic-container">
+        <form action="{% url 'update_profile_picture' %}" method="post" enctype="multipart/form-data" id="upload-form">
+            {% csrf_token %}
+            <input type="file" name="profile_picture" id="file-input" style="display:none;"
+                   onchange="document.getElementById('upload-form').submit();">
+
+            {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" onclick="document.getElementById('file-input').click();">
+            {% else %}
+                <img src="{% static 'default_profile.png' %}" onclick="document.getElementById('file-input').click();">
+            {% endif %}
+        </form>
+
+        <div class="profile-actions">
+            <form action="{% url 'remove_profile_picture' %}" method="post">
+                {% csrf_token %}
+                <button class="remove-btn" type="submit">Remove</button>
+            </form>
+
+            <button class="upload-btn" onclick="document.getElementById('file-input').click();">
+                Upload
+            </button>
+        </div>
+
+        <!-- ✅ NEW SCORE LINKS -->
+        <div class="score-links">
+     <a href="{% url 'add_record' %}" class="add-score-link">Add New</a>
+     <a href="{% url 'view_records' %}" class="view-scores-link">Scores</a>
+</div>
+
+  
+    </div>
+
+    <!-- WELCOME TEXT -->
+    <div class="welcome-info">
+        <h1 style="margin-bottom: 0;">Welcome back, {{ user.username }}.</h1>
+        <p style="font-size: 15px; margin-top: 0; color: gray;">Average: {{ average_percentage }}%</p>
+    </div>
+
+</div>
+</body>
+</html>
+
